@@ -1,4 +1,9 @@
 <script defer src="/klaro/config.js"></script>
 <script defer src="/klaro/klaro.js"></script>
+<script>
+  if ("IntersectionObserver" in window) {
+    document.documentElement.classList.add("reveal-ready");
+  }
+</script>
 
 {{ partial "analytics.html" . }}

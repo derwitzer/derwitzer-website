@@ -23,7 +23,7 @@ var klaroConfig = {
     noticeAsModal: false,
     translations: {
         de: {
-            privacyPolicyUrl: 'datenschutz',
+            privacyPolicyUrl: '/datenschutz/',
             consentModal: {
                 description:
                     'Folgende angeführte Dienste helfen uns dabei diese Website zu betreiben und zu verbessern. Ihr könnt selbst entscheiden welche Dienste ihr erlauben möchtet.',

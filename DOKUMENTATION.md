@@ -50,18 +50,18 @@ derwitzer-website/
 
 ## Inhalte
 
-Alle Seiten sind Abschnitts-Seiten (`_index.md`) mit dem Layout `simple`. Einzelne Artikel oder Blogbeiträge existieren noch nicht.
+Alle Seiten sind Abschnitts-Seiten (`_index.md`) mit dem Layout `simple`; nur der Blog nutzt das Listen-Layout des Themes, damit künftige Beiträge dort automatisch erscheinen. Einzelne Artikel oder Blogbeiträge existieren noch nicht.
 
 | Pfad | Menüeintrag | Umfang | Zustand |
 | --- | --- | --- | --- |
 | `content/podcasts/` | Podcast | ca. 700 Wörter | ausgearbeitet: Hopfologie (aktiv), Gabelbissen, Sprechgröstl, Nerdklärt, Gach und Guad (eingestellt) |
 | `content/coder/` | Coder | ca. 500 Wörter | ausgearbeitet: Werdegang seit 1994, aktueller Stack, Projektidee Podcasting mit Hugo |
 | `content/cc/` | Content Creator | ca. 150 Wörter | Kurztexte zu Portrait-Fotografie, Video, Audio |
-| `content/cc/gallerie/` | – | leer | Platzhalter |
-| `content/bier/` | Bier Sommelier | nur Überschrift | Platzhalter |
-| `content/blog/` | Blog | leer | Platzhalter |
-| `content/about/` | Über mich | 1 Satz | Platzhalter |
-| `content/impressum/` | Impressum (Footer) | nur Überschrift | Platzhalter |
+| `content/cc/gallerie/` | – | Hinweis „im Aufbau“ | Dummy-Seite |
+| `content/bier/` | Bier Sommelier | Lead, Hinweis „im Aufbau“, vier Abschnitte mit Platzhaltertext | Dummy-Seite |
+| `content/blog/` | Blog | Lead, Hinweis „im Aufbau“ | Dummy-Seite, noch ohne Beiträge |
+| `content/about/` | Über mich | 1 Satz als Lead, Hinweis „im Aufbau“, Links zu den Bereichen | Dummy-Seite |
+| `content/impressum/` | Impressum (Footer) | Name, Ort, E-Mail; übrige Abschnitte Platzhalter | Dummy-Seite, rechtlich unvollständig |
 | `content/datenschutz/` | Datenschutz (Footer) | ca. 4.500 Wörter | vollständig, Stand 4. Januar 2026, erstellt mit datenschutz-generator.de |
 
 Die Seiten Podcast und Coding nutzen die Blowfish-Shortcodes `lead`, `badge`, `figure` und `alert` sowie eingebettetes HTML für das Bild-Text-Layout. Das funktioniert, weil in `markup.toml` `unsafe = true` gesetzt ist. Beide Seiten verwenden dafür die eigene Klasse `media-row` (siehe [Eigenes CSS](#eigenes-css)).
@@ -91,6 +91,8 @@ Dabei gilt:
 - Mehrere Absätze kommen in ein eigenes `<div>` (mit Leerzeile nach `<div>` und vor `</div>`), damit sie eine gemeinsame Spalte bilden. Ein Beispiel steht im Abschnitt „Aktuelle Projekte“ der Coding-Seite.
 - Auch nach dem öffnenden `<div class="media-row">` braucht ein direkt folgender Text eine Leerzeile, sonst wird er nicht als Markdown-Absatz gerendert.
 - Überschriften mit Shortcode bekommen eine feste Anker-ID (`{#anker}`), weil Hugo sonst den Shortcode-Platzhalter in die ID schreibt.
+
+**Einblenden der Grafiken**: Bilder in einer `.media-row` werden beim Scrollen eingeblendet (Fade-in, leicht von unten). Ein kleines Skript in `layouts/partials/extend-head.html` setzt die Klasse `reveal-ready` auf `<html>`, ein zweites in `layouts/partials/extend-footer.html` markiert jedes Bild mit `is-visible`, sobald es in den sichtbaren Bereich kommt. Ohne JavaScript und bei der Systemeinstellung „Bewegung reduzieren“ erscheinen die Bilder sofort und ohne Animation. Dauer und Bewegung stehen am Ende von `custom.css`.
 
 **Badges in Überschriften** stehen durch eine zweite Regel neben dem Überschriftentext statt in einer eigenen Zeile. Die Regel gilt für alle Seiten.
 
@@ -125,7 +127,7 @@ Dabei gilt:
 Der Ablauf ist so gedacht:
 
 1. `extend-head.html` lädt `/klaro/config.js` und `/klaro/klaro.js` und bindet `analytics.html` ein.
-2. `analytics.html` enthält das Google-Analytics-Snippet in einem `<script type="text/plain" data-klaro-service="google-analytics">`, das Klaro erst nach Einwilligung aktiviert.
+2. `analytics.html` enthält zwei getrennte `<script type="text/plain" data-type="application/javascript" data-name="google-analytics">`-Tags: eines lädt `gtag.js` über `data-src`, das andere enthält die Konfiguration. Klaro sucht Elemente über `data-name` und setzt nach Einwilligung `type` und `src` aus den `data-`Attributen.
 3. `static/klaro/config.js` definiert einen Dienst (`google-analytics`, Zweck `statistics`, nicht erforderlich, standardmäßig aus). Die Einwilligung liegt 365 Tage im Cookie `klaro`.
 4. `extend-footer.html` fängt Klicks auf Links ab, die auf `cookie-settings` enden, und öffnet den Klaro-Dialog.
 
@@ -157,6 +159,21 @@ Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matte
 | 29.08.2026 | `016526a` | weitere Inhalte |
 
 ## Änderungsprotokoll
+
+### 11. November 2026: Grafiken einblenden
+
+Wunsch: Die Grafiken auf den Seiten Podcast und Coding sollen mit einer kleinen Animation erscheinen statt sofort.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `assets/css/custom.css` | neu: Regeln für das Einblenden von `.media-row > figure` (Deckkraft, Verschiebung um 1,5 rem, 0,7 s) |
+| `layouts/partials/extend-head.html` | Inline-Skript setzt die Klasse `reveal-ready`, wenn der Browser `IntersectionObserver` kennt |
+| `layouts/partials/extend-footer.html` | Inline-Skript beobachtet die Bilder und setzt `is-visible`, sobald 15 % eines Bildes sichtbar sind |
+| `DOKUMENTATION.md` | Abschnitt „Eigenes CSS“ und dieser Eintrag ergänzt |
+
+Inhalte sind unverändert. Geprüft wurde der Hugo-Build (Skripte im HTML, Regeln im CSS-Bundle); eine Sichtprüfung im Browser steht noch aus.
 
 ### 1. Oktober 2026: Formatierung der Coding-Seite
 
@@ -206,25 +223,57 @@ Ursachen:
 
 Der Text der Seite ist unverändert, `assets/css/custom.css` ebenfalls. Sichtbare Folge: Der Abstand zwischen Bild und Text beträgt jetzt 1,5 rem, und alle Logos sind einheitlich 10 rem (160 px) breit, mobil 8 rem – also kleiner als zuvor. Geprüft wurde das erzeugte HTML; eine Sichtprüfung im Browser steht noch aus.
 
+### 1. Oktober 2026: Dummy-Seiten für leere Menüpunkte
+
+Ausgangslage: Bier, Blog, „Über mich“ und Impressum waren im Menü verlinkt, zeigten aber eine leere Seite oder nur eine Überschrift. Ohne `title` fehlte außerdem der Seitentitel im Browser-Tab.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `content/bier/_index.md` | Dummy-Seite: Lead, Hinweis „im Aufbau“, Abschnitte Ausbildung, Verkostungen, Bierstile, Verweis auf die Hopfologie |
+| `content/blog/_index.md` | Dummy-Seite: Lead und Hinweis „im Aufbau“; bewusst ohne `layout = "simple"`, damit Beiträge später gelistet werden |
+| `content/about/_index.md` | bestehender Satz als Lead, Hinweis „im Aufbau“, Links zu den vier Bereichen, Platzhalter für Vorstellung und Kontakt |
+| `content/impressum/_index.md` | Dummy-Seite: Name, Ort und E-Mail aus der Datenschutzerklärung, übrige Abschnitte als Platzhalter, Link zur Datenschutzerklärung |
+| `content/cc/gallerie/_index.md` | Dummy-Seite mit Hinweis „im Aufbau“ (nicht im Menü, war aber als leere Seite erreichbar) |
+
+Alle fünf Seiten haben jetzt `title` im Front Matter; die Überschriften `# Bier`, `# Über mich` und `# Impressum` im Text sind dafür entfallen. Platzhaltertexte beginnen mit „Platzhalter:“ und lassen sich so per Suche finden. Geprüft wurde das erzeugte HTML (Titel, Texte, interne Links); eine Sichtprüfung im Browser steht noch aus.
+
+Offen: Das Impressum erfüllt die Offenlegungspflicht weiterhin nicht (siehe Auffälligkeit 4).
+
+### 1. Oktober 2026: Google Analytics und Datenschutz-Link im Cookie-Dialog
+
+Ausgangslage: Google Analytics wurde auch nach Einwilligung nicht geladen, und der Link zur Datenschutzerklärung im Klaro-Dialog führte auf Unterseiten ins Leere (z. B. `/podcasts/datenschutz`).
+
+Ursachen:
+
+- In `analytics.html` standen zwei `<script>`-Tags innerhalb eines äußeren `<script type="text/plain">`. HTML erlaubt keine verschachtelten Script-Tags: Der äußere Block endete am ersten `</script>`, der Konfigurationsblock lief ohne Einwilligung, und ein überzähliges `</script>` blieb im `<head>`.
+- Das Attribut `data-klaro-service` kennt Klaro nicht; `klaro.js` sucht Elemente über `data-name`. Der Block wäre also auch ohne Verschachtelung nie aktiviert worden.
+- `privacyPolicyUrl: 'datenschutz'` war relativ zur aktuellen Seite.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `layouts/partials/analytics.html` | zwei getrennte Tags mit `type="text/plain"`, `data-type="application/javascript"` und `data-name="google-analytics"`; das externe Skript mit `data-src` statt `src` |
+| `static/klaro/config.js` | `privacyPolicyUrl: '/datenschutz/'` |
+
+Sichtbare Folge: Nach Einwilligung startet das Tracking jetzt tatsächlich; ohne Einwilligung läuft kein Analytics-Code mehr. Geprüft wurden das erzeugte HTML und die Attribut-Auswertung in `klaro.js`; ein Test im Browser (Einwilligung geben, Netzwerk-Tab auf `gtag/js` prüfen) steht noch aus.
+
 ## Auffälligkeiten
 
 ### Funktional
 
-1. **Google Analytics wird vermutlich nie geladen.** In `layouts/partials/analytics.html` stehen zwei `<script>`-Tags innerhalb des äußeren `<script type="text/plain">`. HTML erlaubt keine verschachtelten Script-Tags: Der äußere Block endet am ersten `</script>`. Folge laut gerendertem HTML:
-   - Der Block, den Klaro nach Einwilligung aktiviert, enthält nur den Text `<script async src="…gtag/js…">` und damit kein gültiges JavaScript; `gtag.js` wird nicht nachgeladen.
-   - Der zweite Block (`dataLayer`, `gtag('config', …)`) läuft bei jedem Seitenaufruf ohne Einwilligung, sendet aber nichts, weil die Bibliothek fehlt.
-   - Am Ende bleibt ein überzähliges `</script>` im `<head>`.
-
-   Das ist aus dem erzeugten HTML abgeleitet und nicht im Browser getestet. Korrekt wären zwei getrennte Tags, jeweils mit `type="text/plain"` und `data-klaro-service="google-analytics"` (das externe zusätzlich mit `data-src` statt `src`).
-2. **Link zur Datenschutzerklärung im Klaro-Dialog ist relativ.** `privacyPolicyUrl: 'datenschutz'` führt auf Unterseiten zu `/podcasts/datenschutz` und damit ins Leere. Richtig wäre `/datenschutz/`.
+1. *Behoben am 1. Oktober 2026:* Google Analytics wurde nie geladen (siehe Änderungsprotokoll).
+2. *Behoben am 1. Oktober 2026:* Der Link zur Datenschutzerklärung im Klaro-Dialog war relativ (siehe Änderungsprotokoll).
 3. **Hugo-Version und Theme passen nicht zusammen.** Blowfish v2.95.0 unterstützt Hugo 0.141.0 bis 0.154.0, installiert ist 0.167.0. Der Build läuft durch, meldet aber eine Kompatibilitätswarnung und die veraltete Verwendung von `.Site.LanguageCode`. Ein Theme-Update über das Submodul behebt das voraussichtlich.
 
 ### Inhaltlich
 
-4. **Impressum ist leer.** Die Seite ist im Footer verlinkt, enthält aber nur die Überschrift. Für eine öffentlich erreichbare österreichische Website besteht eine Offenlegungspflicht (§ 25 MedienG, ggf. § 5 ECG).
-5. **Leere Menüpunkte.** Blog und Bier sind im Hauptmenü verlinkt, haben aber keinen Inhalt; "Über mich" besteht aus einem Satz.
+4. **Impressum ist unvollständig.** Die Seite ist im Footer verlinkt, enthält aber nur Name, Ort und E-Mail-Adresse aus der Datenschutzerklärung; Offenlegung, Haftung und Urheberrecht sind Platzhalter. Für eine öffentlich erreichbare österreichische Website besteht eine Offenlegungspflicht (§ 25 MedienG, ggf. § 5 ECG).
+5. **Menüpunkte ohne echten Inhalt.** Blog, Bier und "Über mich" sind im Hauptmenü verlinkt, zeigen aber nur Dummy-Seiten mit dem Hinweis „im Aufbau“.
 6. **Uneinheitliche Benennung.** Menüeintrag "Coder", Seitentitel "Coding", Pfad `/coder/`. Der Ordner `gallerie` weicht von der deutschen Schreibweise "Galerie" ab und landet so in der URL.
-7. **Front Matter uneinheitlich.** Fünf Seiten haben keinen `title` und schreiben `Layout` groß, zwei Seiten haben `title` und `layout`. Hugo behandelt beides gleich, aber ohne `title` fehlt der Seitentitel im Browser-Tab und in Suchergebnissen.
+7. **Front Matter uneinheitlich.** Zwei Seiten (`cc`, `datenschutz`) haben keinen `title` und schreiben `Layout` groß, die übrigen haben `title` und `layout`. Hugo behandelt beides gleich, aber ohne `title` fehlt der Seitentitel im Browser-Tab und in Suchergebnissen.
 
 ### Aufräumen
 

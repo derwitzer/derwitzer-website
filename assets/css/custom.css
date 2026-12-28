@@ -56,3 +56,23 @@
   margin-left: 0.5rem;
   vertical-align: middle;
 }
+
+/* Einblenden der Grafiken in .media-row beim Scrollen.
+   Versteckt wird nur, wenn das Skript in extend-head.html die Klasse
+   "reveal-ready" gesetzt hat – ohne JavaScript bleiben die Bilder sichtbar.
+   Das Skript in extend-footer.html setzt "is-visible", sobald ein Bild
+   in den sichtbaren Bereich kommt. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .media-row > figure {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.97);
+    transition:
+      opacity 0.7s ease-out,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-ready .media-row > figure.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
