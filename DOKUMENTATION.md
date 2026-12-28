@@ -150,6 +150,43 @@ hugo
 
 Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matter CMS in VS Code anlegen. Bilder liegen unter `static/images/` und werden in den Inhalten als `/images/...` referenziert.
 
+## Veröffentlichung (GitHub Actions)
+
+Der Workflow `.github/workflows/build.yml` läuft bei jedem Push auf `main` und lässt sich im Tab „Actions“ über „Run workflow“ auch von Hand starten. Er hat zwei Jobs:
+
+1. **build**: baut die Seite mit Hugo extended (Version in `HUGO_VERSION`) und legt `public/` 7 Tage als Artefakt ab.
+2. **deploy**: läuft nur nach erfolgreichem Build und lädt `public/` per SFTP (`lftp mirror`) auf den Server. Der Job läuft in der GitHub-Umgebung `production`. GitHub legt sie beim ersten Lauf an, sie kann unter Settings → Environments auch vorher angelegt und z. B. mit einer Freigabe geschützt werden.
+
+Zugangsdaten stehen nicht im Workflow, sondern unter Settings → Secrets and variables → Actions (Repository) oder in der Umgebung `production`:
+
+| Name | Art | Pflicht | Inhalt |
+| --- | --- | --- | --- |
+| `SFTP_HOST` | Secret | ja | Servername, z. B. `sftp.example.at` |
+| `SFTP_USER` | Secret | ja | Benutzername |
+| `SFTP_PRIVATE_KEY` | Secret | eines von beiden | privater SSH-Schlüssel (kompletter Inhalt inkl. `-----BEGIN …`-Zeilen), empfohlen |
+| `SFTP_PASSWORD` | Secret | eines von beiden | Passwort, falls der Hoster keine Schlüssel erlaubt; ist beides gesetzt, wird der Schlüssel verwendet |
+| `SFTP_KNOWN_HOSTS` | Secret | ja | Host-Key des Servers, damit keine fremde Gegenstelle die Daten erhält (siehe unten) |
+| `SFTP_REMOTE_DIR` | Variable | ja | Zielverzeichnis auf dem Server, z. B. `html` oder `/var/www/der-witzer.at` |
+| `SFTP_PORT` | Variable | nein | Standard `22` |
+| `SFTP_DELETE` | Variable | nein | `true` löscht auf dem Server Dateien, die nicht mehr zur Seite gehören; Standard: nichts löschen |
+
+Host-Key ermitteln (einmalig, lokal; Port ggf. anpassen) und die Ausgabe vollständig als `SFTP_KNOWN_HOSTS` eintragen:
+
+```bash
+ssh-keyscan -p 22 sftp.example.at
+```
+
+Den angezeigten Fingerabdruck (`ssh-keyscan … | ssh-keygen -lf -`) am besten mit dem Wert aus der Verwaltungsoberfläche des Hosters vergleichen.
+
+Hinweise:
+
+- Ein eigener Schlüssel nur für das Deployment ist sinnvoll: `ssh-keygen -t ed25519 -f deploy_key -C github-deploy -N ""`; `deploy_key.pub` beim Hoster hinterlegen, den Inhalt von `deploy_key` als Secret.
+- **Vor dem ersten Lauf mit `SFTP_DELETE = true` prüfen, dass `SFTP_REMOTE_DIR` wirklich das Webverzeichnis ist.** Alles darin, was nicht zur Seite gehört, wird gelöscht. Ausgenommen sind `.htaccess` und `.well-known/` (z. B. Let's-Encrypt-Prüfdateien). Die Pfade `/`, `.` und `~` lehnt der Workflow ab.
+- Ohne `SFTP_DELETE` bleiben alte Dateien liegen, etwa die früheren Bereiche `coding/` und `fotografie/` (siehe Auffälligkeit 9).
+- `.DS_Store`-Dateien werden nicht hochgeladen.
+- Läufe werden nacheinander abgearbeitet; ein laufender Upload wird nicht abgebrochen.
+- Fehlt ein Pflichtwert, bricht der Job mit einer Meldung ab, die die fehlenden Namen nennt.
+
 ## Historie
 
 | Datum | Commit | Inhalt |
@@ -160,6 +197,31 @@ Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matte
 | 29.08.2026 | `016526a` | weitere Inhalte |
 
 ## Änderungsprotokoll
+
+### 28. Dezember 2026: Deployment per SFTP
+
+Wunsch: Der Workflow soll die gebaute Seite per SFTP veröffentlichen. Die Zugangsdaten sollen in GitHub verwaltet werden und nicht im Workflow stehen.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `.github/workflows/build.yml` | neuer Job `deploy` (nach `build`, Umgebung `production`); Upload mit `lftp mirror` über SFTP; Zugangsdaten aus Secrets und Variablen; Prüfung auf fehlende Werte und gefährliche Zielpfade; Host-Key-Prüfung über `SFTP_KNOWN_HOSTS`; Workflow umbenannt in „Hugo-Build und Deploy“; laufende Läufe werden nicht mehr abgebrochen |
+| `DOKUMENTATION.md` | neuer Abschnitt „Veröffentlichung (GitHub Actions)“, dieser Eintrag |
+
+Geprüft wurden die Skripte des Jobs lokal in einem Ubuntu-24.04-Container gegen einen SFTP-Testserver (Docker), mit dem echten Build-Ergebnis:
+
+- Anmeldung mit Schlüssel: ok
+- Anmeldung mit Passwort: ok
+- falsches Passwort: Abbruch
+- falscher Host-Key: Abbruch mit „Host key verification failed“
+- `SFTP_DELETE = true`: alte Datei gelöscht, `.htaccess` und `.well-known/` erhalten
+- ohne `SFTP_DELETE`: alte Datei bleibt
+- `.DS_Store`: wird nicht hochgeladen
+- fehlende Secrets: Abbruch mit Liste der fehlenden Namen
+- Zielpfad `/`: Abbruch
+
+Der Workflow selbst lief noch nicht auf GitHub, und es wurde noch nicht gegen den echten Server getestet.
 
 ### 28. Dezember 2026: Schwebender Header und Kacheln auf „Über mich“
 
@@ -219,7 +281,7 @@ Wunsch: Bei jedem neuen Stand auf `main` soll die Seite automatisch gebaut werde
 
 Hugo ist im Workflow auf Version 0.154.5 (extended) festgelegt. Blowfish v2.95.0 unterstützt Hugo 0.141 bis 0.154. Mit Hugo 0.173.1 bricht der Build ab, weil das Theme `.Site.LanguageCode` verwendet, das Hugo entfernt hat. Wer das Theme aktualisiert, sollte `HUGO_VERSION` im Workflow mit anpassen. Lokal geprüft: Build mit 0.154.5 fehlerfrei, mit 0.173.1 Abbruch. Der Workflow selbst lief noch nicht auf GitHub.
 
-Offen: Der Workflow baut nur, er veröffentlicht die Seite nicht.
+*Erledigt am 28. Dezember 2026:* Der Workflow veröffentlicht die Seite jetzt auch (siehe Eintrag „Deployment per SFTP“).
 
 ### 11. November 2026: Grafiken einblenden
 

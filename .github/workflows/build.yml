@@ -1,4 +1,4 @@
-name: Hugo-Build
+name: Hugo-Build und Deploy
 
 on:
   push:
@@ -8,9 +8,11 @@ on:
 permissions:
   contents: read
 
+# Läufe nacheinander abarbeiten und keinen laufenden Upload abbrechen,
+# sonst bleibt der Server mit einem halb hochgeladenen Stand zurück.
 concurrency:
-  group: hugo-build
-  cancel-in-progress: true
+  group: hugo-deploy
+  cancel-in-progress: false
 
 env:
   # Muss im Bereich liegen, den Blowfish unterstützt (themes/blowfish/config.toml, [module.hugoVersion]).
@@ -44,3 +46,97 @@ jobs:
           name: public
           path: public
           retention-days: 7
+
+  # Zugangsdaten unter Settings → Secrets and variables → Actions (oder in der
+  # Umgebung „production“ unter Settings → Environments) hinterlegen:
+  #
+  #   Secrets:   SFTP_HOST, SFTP_USER, SFTP_KNOWN_HOSTS,
+  #              SFTP_PRIVATE_KEY oder SFTP_PASSWORD (eines von beiden)
+  #   Variablen: SFTP_REMOTE_DIR (Pflicht), SFTP_PORT (Standard 22),
+  #              SFTP_DELETE ("true" löscht auf dem Server, was nicht mehr
+  #              zur Seite gehört; Standard: nichts löschen)
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://der-witzer.at/
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+      SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+      LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+      SFTP_PORT: ${{ vars.SFTP_PORT || '22' }}
+      SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+      SFTP_DELETE: ${{ vars.SFTP_DELETE || 'false' }}
+    steps:
+      - name: Zugangsdaten prüfen
+        run: |
+          missing=""
+          for name in SFTP_HOST SFTP_USER SFTP_KNOWN_HOSTS SFTP_REMOTE_DIR; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$SFTP_PRIVATE_KEY" ] && [ -z "$LFTP_PASSWORD" ]; then
+            missing="$missing SFTP_PRIVATE_KEY/SFTP_PASSWORD"
+          fi
+          if [ -n "$missing" ]; then
+            echo "::error::Fehlende Secrets oder Variablen:$missing"
+            exit 1
+          fi
+          case "$SFTP_REMOTE_DIR" in
+            ""|"/"|"."|"~"|"~/")
+              echo "::error::SFTP_REMOTE_DIR muss auf das Webverzeichnis zeigen, nicht auf \"$SFTP_REMOTE_DIR\"."
+              exit 1 ;;
+          esac
+
+      - name: Build-Ergebnis holen
+        uses: actions/download-artifact@v4
+        with:
+          name: public
+          path: public
+
+      - name: lftp installieren
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: SSH vorbereiten
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh_cmd="ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          if [ -n "$SFTP_PRIVATE_KEY" ]; then
+            printf '%s\n' "$SFTP_PRIVATE_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh_cmd="$ssh_cmd -o IdentitiesOnly=yes -i $HOME/.ssh/deploy_key"
+          fi
+          echo "SSH_CMD=$ssh_cmd" >> "$GITHUB_ENV"
+
+      - name: Per SFTP hochladen
+        run: |
+          SFTP_PORT="${SFTP_PORT:-22}"
+          # .DS_Store-Dateien von macOS nicht mit veröffentlichen
+          mirror_opts="--reverse --verbose --parallel=4 --no-perms --exclude-glob .DS_Store"
+          if [ "$SFTP_DELETE" = "true" ]; then
+            # .htaccess und .well-known/ (z. B. Let's Encrypt) bleiben auf dem Server erhalten
+            mirror_opts="$mirror_opts --delete --exclude-glob .htaccess --exclude-glob .well-known/"
+          fi
+          if [ -n "$LFTP_PASSWORD" ] && [ -z "$SFTP_PRIVATE_KEY" ]; then
+            open_cmd="open --env-password -u \"$SFTP_USER\" -p $SFTP_PORT sftp://$SFTP_HOST"
+          else
+            # Komma = leeres Passwort, damit lftp nicht nachfragt; die Anmeldung läuft über den Schlüssel
+            open_cmd="open -u \"$SFTP_USER,\" -p $SFTP_PORT sftp://$SFTP_HOST"
+          fi
+          lftp -c "
+            set cmd:fail-exit yes
+            set net:max-retries 2
+            set net:timeout 30
+            set sftp:auto-confirm no
+            set sftp:connect-program \"$SSH_CMD\"
+            $open_cmd
+            mirror $mirror_opts public/ \"$SFTP_REMOTE_DIR\"
+          "
+
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
