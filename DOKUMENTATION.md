@@ -160,6 +160,21 @@ Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matte
 
 ## Änderungsprotokoll
 
+### 28. Dezember 2026: GitHub Action für den Build
+
+Wunsch: Bei jedem neuen Stand auf `main` soll die Seite automatisch gebaut werden.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `.github/workflows/build.yml` | neu: baut die Seite bei jedem Push auf `main` (auch manuell über „Run workflow“ startbar), mit Blowfish-Submodule; das Ergebnis (`public/`) liegt 7 Tage als Artefakt im Actions-Lauf |
+| `DOKUMENTATION.md` | dieser Eintrag |
+
+Hugo ist im Workflow auf Version 0.154.5 (extended) festgelegt. Blowfish v2.95.0 unterstützt Hugo 0.141 bis 0.154. Mit Hugo 0.173.1 bricht der Build ab, weil das Theme `.Site.LanguageCode` verwendet, das Hugo entfernt hat. Wer das Theme aktualisiert, sollte `HUGO_VERSION` im Workflow mit anpassen. Lokal geprüft: Build mit 0.154.5 fehlerfrei, mit 0.173.1 Abbruch. Der Workflow selbst lief noch nicht auf GitHub.
+
+Offen: Der Workflow baut nur, er veröffentlicht die Seite nicht.
+
 ### 11. November 2026: Grafiken einblenden
 
 Wunsch: Die Grafiken auf den Seiten Podcast und Coding sollen mit einer kleinen Animation erscheinen statt sofort.
