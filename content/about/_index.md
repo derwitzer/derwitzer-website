@@ -21,10 +21,20 @@ Platzhalter: Hier folgt bald eine ausführlichere Vorstellung.
 
 Bis dahin geben die einzelnen Bereiche einen guten Einblick:
 
-- [Podcast]({{< ref "podcasts" >}})
-- [Bier Sommelier]({{< ref "bier" >}})
-- [Coding]({{< ref "coder" >}})
-- [Content Creator]({{< ref "cc" >}})
+{{< feature-grid columns="2" >}}
+{{< feature icon="microphone" title="Podcast" url="/podcasts/" label="Zu den Podcasts" headingLevel="h3" >}}
+Vom Hörer zum Podcaster: Hopfologie, Gabelbissen, Nerdklärt und weitere Projekte seit 2012.
+{{< /feature >}}
+{{< feature icon="beer-mug-empty" title="Bier Sommelier" url="/bier/" label="Zum Bier" headingLevel="h3" >}}
+Bierstile, Verkostungen und meine Arbeit als Bier Sommelier.
+{{< /feature >}}
+{{< feature icon="code" title="Coding" url="/coder/" label="Zum Coding" headingLevel="h3" >}}
+Vom ersten Turbo Pascal 1994 bis zu Go, TypeScript und KI-Agents heute.
+{{< /feature >}}
+{{< feature icon="camera" title="Content Creator" url="/cc/" label="Zum Content" headingLevel="h3" >}}
+Portrait-Fotografie, Videos und Audio als kreativer Ausgleich zum technischen Alltag.
+{{< /feature >}}
+{{< /feature-grid >}}
 
 ## Kontakt {#kontakt}
 

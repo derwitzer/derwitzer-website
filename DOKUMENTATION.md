@@ -32,6 +32,7 @@ derwitzer-website/
 │   ├── markup.toml              Goldmark, Syntax-Highlighting, Inhaltsverzeichnis
 │   └── module.toml              leer
 ├── assets/css/custom.css        eigenes CSS, wird vom Theme automatisch eingebunden
+├── assets/icons/                zusätzliche Icons (Font Awesome Free 6.5.2, CC BY 4.0), überall per Name nutzbar
 ├── content/                     Seiteninhalte (siehe unten)
 ├── layouts/partials/            eigene Erweiterungen des Themes
 │   ├── extend-head.html         lädt Klaro und bindet analytics.html ein
@@ -60,7 +61,7 @@ Alle Seiten sind Abschnitts-Seiten (`_index.md`) mit dem Layout `simple`; nur de
 | `content/cc/gallerie/` | – | Hinweis „im Aufbau“ | Dummy-Seite |
 | `content/bier/` | Bier Sommelier | Lead, Hinweis „im Aufbau“, vier Abschnitte mit Platzhaltertext | Dummy-Seite |
 | `content/blog/` | Blog | Lead, Hinweis „im Aufbau“ | Dummy-Seite, noch ohne Beiträge |
-| `content/about/` | Über mich | 1 Satz als Lead, Hinweis „im Aufbau“, Links zu den Bereichen | Dummy-Seite |
+| `content/about/` | Über mich | 1 Satz als Lead, Hinweis „im Aufbau“, Kacheln (`feature-grid`) zu den vier Bereichen | Dummy-Seite |
 | `content/impressum/` | Impressum (Footer) | Name, Ort, E-Mail; übrige Abschnitte Platzhalter | Dummy-Seite, rechtlich unvollständig |
 | `content/datenschutz/` | Datenschutz (Footer) | ca. 4.500 Wörter | vollständig, Stand 4. Januar 2026, erstellt mit datenschutz-generator.de |
 
@@ -106,7 +107,7 @@ Dabei gilt:
 **Theme** (`params.toml`)
 
 - Farbschema `github`, helles Design als Standard, Umschalter im Footer, kein automatischer Wechsel
-- Suche aktiv, Header-Layout `basic`
+- Suche aktiv (auch über ⌘K / Strg+K), Header-Layout `floating` (schwebende Glas-Leiste, seit Blowfish v3)
 - Artikel zeigen Datum, Lesezeit und Wortanzahl; Autor, Breadcrumbs, Inhaltsverzeichnis, Taxonomien, Views und Likes sind aus
 - Listen gruppieren nach Jahr; "Neueste Beiträge" auf der Startseite ist aus
 - Firebase, Fathom, Umami, Seline, Buy Me a Coffee und AdSense sind nicht konfiguriert
@@ -159,6 +160,27 @@ Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matte
 | 29.08.2026 | `016526a` | weitere Inhalte |
 
 ## Änderungsprotokoll
+
+### 28. Dezember 2026: Schwebender Header und Kacheln auf „Über mich“
+
+Wunsch: zwei neue Funktionen von Blowfish v3 nutzen.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `config/_default/params.toml` | `header.layout` von `basic` auf `floating`; `mobileMenuStyle` als auskommentierte Option ergänzt |
+| `content/about/_index.md` | Linkliste unter „Was ich mache“ durch `feature-grid` mit vier Kacheln ersetzt (2 Spalten, Überschriften als `h3`) |
+| `assets/icons/microphone.svg`, `beer-mug-empty.svg`, `camera.svg` | neu: Icons für die Kacheln aus Font Awesome Free 6.5.2, mit `fill="currentColor"` wie die Theme-Icons; der Lizenzkommentar ist enthalten |
+| `DOKUMENTATION.md` | Projektstruktur, Inhalte, Konfiguration und dieser Eintrag |
+
+Hinweise:
+
+- Die Kachel-Links sind feste Pfade (`/podcasts/` usw.), weil `ref` innerhalb eines Shortcode-Parameters nicht funktioniert. Wird ein Bereich umbenannt, muss der Pfad hier mit angepasst werden.
+- Der schwebende Header liegt fixiert über der Seite; das Theme setzt darunter einen Abstandshalter, damit kein Inhalt verdeckt wird.
+- Für weitere Kacheln eigene Icons einfach als SVG in `assets/icons/` ablegen und per Dateiname (ohne `.svg`) angeben.
+
+Geprüft: Build ohne Fehler und Warnungen; die vier Kacheln mit Titel, Icon und Link sind im HTML, alle Zielseiten existieren; der Header wird mit dem Floating-Markup gerendert; alle benötigten CSS-Klassen sind im CSS-Bundle des Themes enthalten. Eine Sichtprüfung im Browser steht noch aus.
 
 ### 28. Dezember 2026: Update auf Blowfish v3.15.0
 
