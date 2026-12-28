@@ -39,7 +39,9 @@ Mittlerweile entwickel ich primär für das Web bzw. APIs für Website. Windows 
 
 Öffentliche Projekte habe ich zur Zeit keine bei GitHub oder anderen Dienstleistern dieser Art online. Primär schreibe ich die Software für meinen Arbeitgeber, doch bin ich auch an Projekten des Vereins BierIG Österreich beteiligt.
 
-Aktuell habe ich jedoch eine Idee einer Open Source basierenden Podcasting Lösung in Kombination mit **Hugo**. Für meine eigenen Podcast Projekte verwende ich aktuell **WordPress** mit dem **Podlove Publisher**, doch aufgrund von ständig anhaltenden Attacken bzw. diverser Securitybugs möchte ich meine Podcasts anders publizieren. Statische Websites sind schnell und nicht angreifbar, das wäre meine Idee und diese will ich umsetzen. Es gäbe zwar schon verfügbare Projekte, doch von denen sagt mir keines zu. Von daher die Idee des eigenen Projekts, das steckt aber momentan noch in Planung und existiert quasi am digitalen Papier und in meinem Kopf.
+Aktuell arbeite ich an einer Software für meinen Podcast Hopfologie, damit wir einen effizienteren Workflow haben und so Folgen schneller und einfacher produzieren können. Eventuell wird diese Software noch auf OpenSource umgestellt, doch dafür müssen einige rein für die Hopfologie verbaute Features geändert werden.
+
+Weiters arbeite ich, aktuell auch im private Mode, an Projekten wie **GymBuddy**, eine WebApp lauffähig bei **Firebase** die im Fitnessstudio unterstützt, oder an **HaVe** einer Software für Haushaltsverwaltung und noch ein paar Dingen mehr. Es kommen jedoch auch immer wieder öffentliche Repos hinzu wie zum Beispiel **TabSnap**, ein kleines Plugin für Chrome basierende Browser, welches in regelmäßigen Abstand Snapshots der offenen Tabs macht. More to come!
 
 </div>
 {{< figure src="/images/coding/deepwork.png" alt="Illustration: am Planen" >}}
