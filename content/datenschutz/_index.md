@@ -1,11 +1,7 @@
 +++
-
-Layout = "simple"
-
+title = "Datenschutzerklärung"
+layout = "simple"
 +++
-
-Datenschutzerklärung
-====================
 
 Präambel
 --------

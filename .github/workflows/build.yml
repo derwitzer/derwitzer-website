@@ -13,8 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Blowfish v2.95.0 unterstützt Hugo 0.141 bis 0.154; neuere Versionen brechen den Build ab.
-  HUGO_VERSION: 0.154.5
+  # Muss im Bereich liegen, den Blowfish unterstützt (themes/blowfish/config.toml, [module.hugoVersion]).
+  # Blowfish v3.15.0: Hugo 0.170.0 bis 0.173.1.
+  HUGO_VERSION: 0.173.1
 
 jobs:
   build:

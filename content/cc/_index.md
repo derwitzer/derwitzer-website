@@ -1,10 +1,7 @@
 +++
-
-Layout = "simple"
-
+title = "Content Creator"
+layout = "simple"
 +++
-
-# Content Creator
 
 Ich bin kein klassischer Influencer der Geld durch Content Creation verdient. Das erstellen von Audio Podcasts, Insta Reels, YT Videos, Portrait Fotos ... ist für mich einfach ein kreativer Ausgleich zum technischen Alltag.
 

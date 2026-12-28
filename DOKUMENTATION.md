@@ -9,7 +9,7 @@ Das Repository enthält die persönliche Website von Thomas Witzer unter <https:
 | Eigenschaft | Wert |
 | --- | --- |
 | Generator | [Hugo](https://gohugo.io/) (statische Website, extended-Variante) |
-| Theme | [Blowfish](https://blowfish.page/) v2.95.0, eingebunden als Git-Submodul |
+| Theme | [Blowfish](https://blowfish.page/) v3.15.0, eingebunden als Git-Submodul; benötigt Hugo 0.170.0 bis 0.173.1 |
 | Sprache | nur Deutsch (`de`) |
 | Startseite | Blowfish-Layout `profile` (Autorenbild, Headline, Bio, Social Links) |
 | Cookie-Consent | [Klaro](https://klaro.org/), lokal ausgeliefert |
@@ -160,6 +160,30 @@ Neue Inhalte lassen sich mit `hugo new content <pfad>.md` oder über Front Matte
 
 ## Änderungsprotokoll
 
+### 28. Dezember 2026: Update auf Blowfish v3.15.0
+
+Ausgangslage: Mit dem lokal installierten Hugo 0.173.1 brach der Build ab, weil Blowfish v2.95.0 `.Site.LanguageCode` verwendet, das Hugo entfernt hat. Blowfish v3.15.0 unterstützt Hugo 0.170.0 bis 0.173.1 und ist laut Release-Notes rückwärtskompatibel zu v2.
+
+Änderungen:
+
+| Datei | Änderung |
+| --- | --- |
+| `themes/blowfish` | Submodul von v2.95.0 auf v3.15.0 (`329a0e8`) |
+| `.github/workflows/build.yml` | `HUGO_VERSION` von 0.154.5 auf 0.173.1 |
+| `config/_default/params.toml` | `article.showCategoryOnly` entfernt (in v3 ohne Wirkung), dafür `showCategories` und `showTags` wie in der Vorlage von v3; bei `showTaxonomies = false` ändert sich nichts |
+| `content/cc/_index.md` | `title = "Content Creator"` ergänzt, `Layout` → `layout`, Überschrift `# Content Creator` aus dem Text entfernt (kommt jetzt aus dem Titel) |
+| `content/datenschutz/_index.md` | `title = "Datenschutzerklärung"` ergänzt, `Layout` → `layout`, Überschrift aus dem Text entfernt; der übrige Text ist unverändert |
+| `DOKUMENTATION.md` | Übersicht, Auffälligkeiten 3 und 7 und dieser Eintrag |
+
+Geprüft:
+
+- Build mit Hugo 0.173.1 ohne Fehler und Warnungen, auch mit `--logLevel info` keine Deprecation-Meldungen; gleiche 32 Seiten wie mit v2.
+- Eigenes CSS, Fade-in-Skripte, Klaro, Cookie-Link, Bilder und Badges erscheinen im HTML unverändert.
+- Eigene Vorlagen (`layouts/partials/`) und Konfiguration verwenden keine veralteten Hugo-Funktionen; `languages.de.toml` nutzt bereits `locale`, `hugo.toml` bereits `[pagination]`.
+- `hugo --printUnusedTemplates` meldet `_default/simple.html` als ungenutzt. Das ist ein Fehlalarm: Alle Seiten mit `layout = "simple"` werden nachweislich mit dieser Vorlage gebaut.
+
+Eine Sichtprüfung im Browser steht noch aus. Die neuen Funktionen von v3 sind nicht aktiviert, die Seite sollte also aussehen wie bisher.
+
 ### 28. Dezember 2026: GitHub Action für den Build
 
 Wunsch: Bei jedem neuen Stand auf `main` soll die Seite automatisch gebaut werden.
@@ -281,14 +305,14 @@ Sichtbare Folge: Nach Einwilligung startet das Tracking jetzt tatsächlich; ohne
 
 1. *Behoben am 1. Oktober 2026:* Google Analytics wurde nie geladen (siehe Änderungsprotokoll).
 2. *Behoben am 1. Oktober 2026:* Der Link zur Datenschutzerklärung im Klaro-Dialog war relativ (siehe Änderungsprotokoll).
-3. **Hugo-Version und Theme passen nicht zusammen.** Blowfish v2.95.0 unterstützt Hugo 0.141.0 bis 0.154.0, installiert ist 0.167.0. Der Build läuft durch, meldet aber eine Kompatibilitätswarnung und die veraltete Verwendung von `.Site.LanguageCode`. Ein Theme-Update über das Submodul behebt das voraussichtlich.
+3. *Behoben am 28. Dezember 2026:* Hugo-Version und Theme passten nicht zusammen; mit Hugo 0.173.1 brach der Build ab. Behoben durch das Update auf Blowfish v3.15.0 (siehe Änderungsprotokoll).
 
 ### Inhaltlich
 
 4. **Impressum ist unvollständig.** Die Seite ist im Footer verlinkt, enthält aber nur Name, Ort und E-Mail-Adresse aus der Datenschutzerklärung; Offenlegung, Haftung und Urheberrecht sind Platzhalter. Für eine öffentlich erreichbare österreichische Website besteht eine Offenlegungspflicht (§ 25 MedienG, ggf. § 5 ECG).
 5. **Menüpunkte ohne echten Inhalt.** Blog, Bier und "Über mich" sind im Hauptmenü verlinkt, zeigen aber nur Dummy-Seiten mit dem Hinweis „im Aufbau“.
 6. **Uneinheitliche Benennung.** Menüeintrag "Coder", Seitentitel "Coding", Pfad `/coder/`. Der Ordner `gallerie` weicht von der deutschen Schreibweise "Galerie" ab und landet so in der URL.
-7. **Front Matter uneinheitlich.** Zwei Seiten (`cc`, `datenschutz`) haben keinen `title` und schreiben `Layout` groß, die übrigen haben `title` und `layout`. Hugo behandelt beides gleich, aber ohne `title` fehlt der Seitentitel im Browser-Tab und in Suchergebnissen.
+7. *Behoben am 28. Dezember 2026:* Front Matter uneinheitlich. Zwei Seiten (`cc`, `datenschutz`) haben keinen `title` und schreiben `Layout` groß, die übrigen haben `title` und `layout`. Hugo behandelt beides gleich, aber ohne `title` fehlt der Seitentitel im Browser-Tab und in Suchergebnissen.
 
 ### Aufräumen
 
